@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سامانه مدیریت پایگاه‌ها</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+:root{--navy:#10172e;--blue:#536dfe;--ink:#17213b;--muted:#75809a;--line:#e8ecf4;--shadow:0 18px 55px rgba(27,39,79,.09)}
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif}
+header{background:linear-gradient(110deg,#10172e,#273a79 70%,#536dfe);color:white;padding:28px 18px;text-align:center;box-shadow:0 10px 35px #17255425}
+header h1{font-size:clamp(21px,4vw,29px);margin:0 0 8px;font-weight:900}header div{color:#dce4ff;font-size:13px}
+main{max-width:1120px;margin:28px auto;padding:0 16px}
+.card{background:white;border:1px solid var(--line);border-radius:21px;padding:22px;margin:15px 0;box-shadow:0 8px 28px #15234a0b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:15px}
+.station{position:relative;border:1px solid var(--line);background:white;border-radius:20px;padding:25px 12px;text-align:center;cursor:pointer;color:#172554;font:800 17px 'Vazirmatn',Tahoma;min-height:145px;box-shadow:0 6px 22px #15234a0a;transition:.2s}
+.station:before{content:'✦';display:grid;place-items:center;width:54px;height:54px;margin:0 auto 13px;border-radius:18px;background:linear-gradient(135deg,#e9edff,#e2fbfc);color:#536dfe;font-size:25px}
+.station:hover{background:#f8faff;transform:translateY(-5px);box-shadow:var(--shadow);border-color:#cbd4ff}
+input,textarea,button{font:inherit;padding:13px;border:1px solid #dfe5ef;border-radius:11px;width:100%;margin:7px 0;background:#fbfcff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:#8798ff;box-shadow:0 0 0 3px #536dfe17}
+textarea{min-height:135px;resize:vertical;line-height:1.9}
+button,.btn{background:linear-gradient(110deg,#536dfe,#4260e8);color:white;border:0;cursor:pointer;text-decoration:none;display:inline-block;text-align:center;padding:13px 18px;border-radius:11px;font-weight:700}
+.btn{box-shadow:0 7px 18px #536dfe25}.gray,.secondary{background:#edf0f7;color:#34405d;box-shadow:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.record{border:1px solid var(--line);border-radius:16px;padding:17px;margin:13px 0;background:#fff;overflow-wrap:anywhere}
+.record h3{margin-top:0;color:#26365f}.record img{max-width:100%;max-height:380px;object-fit:contain;display:block;margin-top:12px;border-radius:12px}
+.date{font-size:12px;color:#64748b}.muted{color:var(--muted)}.flash{background:#fff7df;border:1px solid #f4dfa0;padding:13px;border-radius:11px;margin:10px 0}
+h3{color:#26365f}label{font-size:13px;font-weight:700;color:#4a5672}
+@media(max-width:550px){header h1{font-size:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.station{padding:20px 8px;font-size:15px}.card{padding:16px}}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:16px;font-weight:800;color:#ffffff;margin-bottom:10px">حوزه ۲۹۰ حجاب</div>
+  <h1>سامانه ثبت و مدیریت اطلاعات پایگاه‌ها</h1>
+  <div>برای ورود، پایگاه موردنظر را انتخاب کنید</div>
+</header>
+<main>
+  <section id="home">
+    <div class="card">
+      <h3>انتخاب پایگاه</h3>
+      <p>هر پایگاه فضای جداگانه‌ای برای ثبت و مشاهده اطلاعات خود دارد.</p>
+    </div>
+    <div class="grid" id="stations"></div>
+  </section>
+
+  <section id="login" class="hidden">
+    <div class="card">
+      <h2 id="loginTitle">ورود به پایگاه</h2>
+      <form id="loginForm">
+        <label for="password">رمز عبور پایگاه</label>
+        <input id="password" type="password" inputmode="numeric" required autocomplete="off">
+        <button type="submit">ورود</button>
+        <button type="button" class="gray" id="backHome">بازگشت</button>
+      </form>
+      <div id="loginError" role="alert"></div>
+    </div>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div><h2 id="stationTitle"></h2><div id="total"></div></div>
+        <div><button class="gray" id="logout">خروج از پایگاه</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>ثبت اطلاعات جدید</h3>
+      <form id="recordForm">
+        <label for="recordTitle">عنوان (اختیاری)</label>
+        <input id="recordTitle" maxlength="180" placeholder="عنوان اطلاعات">
+        <label for="recordText">متن موردنظر</label>
+        <textarea id="recordText" required placeholder="متن را وارد کنید..."></textarea>
+        <label for="recordImage">تصویر (اختیاری)</label>
+        <input id="recordImage" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+        <button type="submit">ذخیره اطلاعات</button>
+        <div id="status" aria-live="polite"></div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>جستجو و فیلتر تاریخ</h3>
+      <input id="search" type="search" placeholder="جستجو در عنوان و متن...">
+      <div class="row">
+        <div><label for="dateFrom">از تاریخ</label><input id="dateFrom" type="date"></div>
+        <div><label for="dateTo">تا تاریخ</label><input id="dateTo" type="date"></div>
+      </div>
+      <button id="clearFilters" class="gray">پاک کردن فیلترها</button>
+    </div>
+    <div class="card">
+      <h3>اطلاعات ثبت‌شده</h3>
+      <div id="records"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const STATIONS = {
+  "اسما":"1234",
+  "مبارکه":"4321",
+  "ام بل بنین":"2341",
+  "معراج":"3421",
+  "زینب کبری":"3124",
+  "ساجده":"2413",
+  "نرجس":"4213",
+  "محجوب":"4132",
+  "مهدیه":"1444",
+  "حدیثه":"2333"
+};
+
+const $ = id => document.getElementById(id);
+let selectedStation = null;
+
+function storageKey(name){ return "station_records_v1_" + name; }
+function readRecords(name){
+  try { return JSON.parse(localStorage.getItem(storageKey(name)) || "[]"); }
+  catch(e){ return []; }
+}
+function saveRecords(name, records){
+  localStorage.setItem(storageKey(name), JSON.stringify(records));
+}
+function show(section){
+  ["home","login","panel"].forEach(id => $(id).classList.toggle("hidden", id !== section));
+}
+function makeStationButtons(){
+  const box = $("stations");
+  Object.keys(STATIONS).forEach(name => {
+    const button = document.createElement("button");
+    button.className = "station";
+    const icon = document.createElement("span");
+    icon.className = "icon";
+    icon.textContent = "📁";
+    const label = document.createElement("span");
+    label.textContent = name;
+    button.append(icon,label);
+    button.addEventListener("click", () => {
+      selectedStation = name;
+      $("loginTitle").textContent = "ورود به پایگاه " + name;
+      $("password").value = "";
+      $("loginError").textContent = "";
+      show("login");
+      $("password").focus();
+    });
+    box.appendChild(button);
+  });
+}
+$("backHome").addEventListener("click", () => show("home"));
+$("loginForm").addEventListener("submit", event => {
+  event.preventDefault();
+  if ($("password").value === STATIONS[selectedStation]) {
+    $("stationTitle").textContent = "پایگاه " + selectedStation;
+    $("search").value = "";
+    $("dateFrom").value = "";
+    $("dateTo").value = "";
+    show("panel");
+    renderRecords();
+  } else {
+    $("loginError").textContent = "رمز عبور اشتباه است.";
+  }
+});
+$("logout").addEventListener("click", () => {
+  selectedStation = null;
+  $("recordForm").reset();
+  show("home");
+});
+
+$("recordForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!selectedStation) return;
+  const text = $("recordText").value.trim();
+  if (!text) return;
+  const file = $("recordImage").files[0];
+  let imageData = "";
+  if (file) {
+    if (!["image/png","image/jpeg","image/gif","image/webp"].includes(file.type)) {
+      $("status").textContent = "لطفاً یک تصویر با فرمت PNG، JPG، GIF یا WEBP انتخاب کنید.";
+      return;
+    }
+    try { imageData = await fileToDataURL(file); }
+    catch(e){ $("status").textContent = "خواندن تصویر ناموفق بود."; return; }
+  }
+  const records = readRecords(selectedStation);
+  records.unshift({
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
+    title: $("recordTitle").value.trim(),
+    text,
+    image: imageData,
+    createdAt: new Date().toISOString()
+  });
+  try {
+    saveRecords(selectedStation, records);
+    $("recordForm").reset();
+    $("status").textContent = "اطلاعات با موفقیت ذخیره شد.";
+    renderRecords();
+  } catch(e) {
+    $("status").textContent = "فضای ذخیره‌سازی مرورگر کافی نیست. تصویر کوچک‌تری انتخاب کنید یا بخشی از اطلاعات را پشتیبان‌گیری کنید.";
+  }
+});
+function fileToDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function renderRecords(){
+  const all = readRecords(selectedStation);
+  $("total").textContent = "تعداد کل ثبت‌ها: " + all.length;
+  const q = $("search").value.trim().toLocaleLowerCase("fa");
+  const from = $("dateFrom").value;
+  const to = $("dateTo").value;
+  const filtered = all.filter(r => {
+    const haystack = ((r.title || "") + " " + (r.text || "")).toLocaleLowerCase("fa");
+    const day = (r.createdAt || "").slice(0,10);
+    return (!q || haystack.includes(q)) && (!from || day >= from) && (!to || day <= to);
+  });
+  const box = $("records");
+  box.replaceChildren();
+  if (!filtered.length){
+    const empty = document.createElement("p");
+    empty.textContent = "اطلاعاتی پیدا نشد.";
+    box.append(empty);
+    return;
+  }
+  filtered.forEach(r => {
+    const article = document.createElement("article");
+    article.className = "record";
+    const title = document.createElement("h3");
+    title.textContent = r.title || "بدون عنوان";
+    const date = document.createElement("div");
+    date.className = "date";
+    date.textContent = "تاریخ ثبت: " + new Date(r.createdAt).toLocaleString("fa-IR");
+    const body = document.createElement("p");
+    body.style.whiteSpace = "pre-wrap";
+    body.textContent = r.text;
+    article.append(title,date,body);
+    if (r.image){
+      const img = document.createElement("img");
+      img.src = r.image;
+      img.alt = "تصویر ثبت‌شده";
+      article.append(img);
+    }
+    box.append(article);
+  });
+}
+["search","dateFrom","dateTo"].forEach(id => $(id).addEventListener("input", renderRecords));
+$("clearFilters").addEventListener("click", () => {
+  $("search").value = "";
+  $("dateFrom").value = "";
+  $("dateTo").value = "";
+  renderRecords();
+});
+makeStationButtons();
+</script>
+</body>
+</html>
